@@ -1,0 +1,61 @@
+# Web3 Pi UPS Service Configuration (v2)
+# Install at /etc/w3p-ups/config.toml.
+
+[serial]
+# "auto" detects the Web3_Pi_UPS USB device, or specify a path like "/dev/ttyACM0".
+port = "auto"
+baud_rate = 115200
+
+[battery]
+# Critical SOC (percent) below which shutdown is initiated, when on battery.
+# SOC is computed from a hardcoded LUT for the 2S Panasonic CGR18650CH pack
+# used in the Web3 Pi UPS — same curve as the OLED on the device.
+shutdown_threshold_pct = 10
+# Margin above the threshold required to cancel a pending shutdown (anti-flap).
+shutdown_cancel_margin_pct = 5
+# Input (PD) voltage range that indicates the grid is connected. Outside → on battery.
+input_min_valid_mv = 8000
+input_max_valid_mv = 26000
+
+[shutdown]
+# Path to the script run when shutdown is triggered.
+script_path = "/etc/w3p-ups/shutdown.sh"
+# Grace period (seconds) between low-battery detection and shutdown.
+delay_seconds = 30
+
+[host_metrics]
+# Period between host.status emissions to RP2040 (seconds). 0 disables.
+# 30 s keeps the LTE uplink inside the ~500 MB/mo data plan.
+interval_seconds = 30
+
+[commands]
+# Master kill switch for all `host.service.{start,stop,restart}` REQs.
+allow_service_restart = true
+# Whitelist of systemd unit names (without `.service`) the panel may
+# start/stop/restart. Stock Web3-Pi-vOS units; matches [eth_clients] below.
+service_whitelist = [
+    "geth",
+    "nimbus-beacon-node",
+    "nimbus-validator",
+]
+
+[eth_clients]
+# systemd units monitored for per-client SERVICE state (running/stopped/failed)
+# — surfaced in the web panel "ETH Clients" tiles. We report the unit state only,
+# NOT chain sync (synced/syncing). Empty string disables a role. The three states
+# are packed into the single host.status eth_client_state byte (no wire change).
+# Defaults = stock Web3-Pi-vOS units (geth + nimbus); change for other client
+# combos (reth/besu execution, lighthouse/teku consensus, …).
+execution = "geth"
+consensus = "nimbus-beacon-node"
+validator = "nimbus-validator"
+
+[ipc]
+# Local Unix domain socket for read-only state queries (CLI / future LCD plugin).
+socket_path = "/run/w3p-ups/agent.sock"
+
+[logging]
+# trace | debug | info | warn | error
+level = "info"
+# Emit logs through journald in addition to stderr (set true on systemd hosts).
+journald = false

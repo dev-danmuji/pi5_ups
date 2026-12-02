@@ -1,0 +1,50 @@
+# Cloned upstream reference repositories (read-only, never committed)
+upstream/
+
+# Temporary directories and scratch files
+tmp/
+/tmp/
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+
+# CH32X035 / MounRiver Studio 2 build outputs
+firmware/firmware-ch32x/build/
+firmware/firmware-ch32x/obj/
+firmware/firmware-ch32x/.mrs/launch.json
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.su
+
+# RP2040 / PlatformIO build outputs
+firmware/firmware-rp2040/.pio/
+firmware/firmware-rp2040/.vscode/
+*.uf2
+
+# Rust / Cargo host-service build outputs
+host-service/target/
+
+# Python / host test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/**/build/
+tests/**/*.out
+
+# SPICE transient logs & raw waveforms (keep scripts/results, ignore giant raw dumps)
+*.raw
+*.log.tmp
+
+# KiCad lock/backup/autosave files
+hardware/kicad/*-backups/
+hardware/kicad/*.lck
+hardware/kicad/*~
+hardware/kicad/fp-info-cache
+hardware/kicad/.kicad_pro.lck
